@@ -1,0 +1,58 @@
+module tb_seq_detector_101;
+reg rst, clk, X;
+wire y;
+
+seq_detector_101 uut (.rst(rst),.clk(clk),.X(X),.y(y));
+
+integer error_count;
+reg expected;
+
+always #10 clk =~clk;
+
+initial begin
+clk=0; rst=0; X=0;
+error_count =0;
+#25;
+rst =1;
+apply_and_check(1'b1,1'b0);
+apply_and_check(1'b0,1'b0);
+apply_and_check(1'b1,1'b1);
+apply_and_check(1'b0,1'b0);
+apply_and_check(1'b1,1'b1);
+
+if(error_count == 0)begin
+$display("ALL TEST CASES PASSED");
+end
+else begin
+$display("FAIL: errors occured =%0d",error_count);
+end
+$finish;
+end
+
+task check_output;
+begin
+if( y!== expected)begin
+error_count = error_count +1;
+$display("FAIL: X=%b y=%b expected=%b",X,y,expected);
+end
+else begin
+$display("PASS: X=%b y=%b expected=%b",X,y,expected);
+end
+
+end
+
+endtask
+
+task apply_and_check; 
+input stimulus, expected_val;
+
+begin
+@(negedge clk)
+ X=stimulus; expected=expected_val;
+#1;
+check_output;
+end
+
+endtask
+
+endmodule
